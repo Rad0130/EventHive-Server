@@ -2,7 +2,7 @@ import { Pool } from "pg";
 import config from "./env";
 
 
-const pool=new Pool({
+export const pool=new Pool({
     connectionString:config.connection_string
 });
 
@@ -11,10 +11,10 @@ const initDB=async()=>{
         await pool.query(`
             CREATE TABLE IF NOT EXISTS users(
             id SERIAL PRIMARY KEY,
-            name VARCHAR(255),
+            name VARCHAR(255) NOT NULL,
             email VARCHAR(255) UNIQUE NOT NULL,
             password VARCHAR(255) NOT NULL,
-            role VARCHAR(30) DEFAULT 'attendee',
+            role VARCHAR(30) DEFAULT 'attendee' CHECK (role IN ('attendee', 'organizer')),
             created_at TIMESTAMP DEFAULT NOW(),
             updated_at TIMESTAMP DEFAULT NOW()
             )
@@ -23,14 +23,14 @@ const initDB=async()=>{
         await pool.query(`
             CREATE TABLE IF NOT EXISTS events(
             id SERIAL PRIMARY KEY,
-            title VARCHAR(255),
-            description TEXT,
-            category VARCHAR(255),
-            date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            location TEXT,
+            title VARCHAR(255) NOT NULL,
+            description TEXT NOT NULL,
+            category VARCHAR(255) NOT NULL,
+            date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+            location TEXT NOT NULL,
             total_seats INT NOT NULL CHECK (total_seats>0),
             available_seats INT NOT NULL CHECK (available_seats>=0 AND available_seats<=total_seats),
-            price INT NOT NULL CHECK (price>=0),
+            price NUMERIC(10,2) NOT NULL CHECK (price>=0),
             organizer_id INT NOT NULL REFERENCES users(id),
             created_at TIMESTAMP DEFAULT NOW(),
             updated_at TIMESTAMP DEFAULT NOW()
@@ -43,8 +43,8 @@ const initDB=async()=>{
             event_id INT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
             attendee_id INT NOT NULL REFERENCES users(id),
             tickets_booked INT NOT NULL CHECK (tickets_booked>0),
-            total_price INT NOT NULL,
-            status VARCHAR(255) DEFAULT 'confirmed',
+            total_price NUMERIC(10,2) NOT NULL,
+            status VARCHAR(255) DEFAULT 'confirmed' CHECK(status IN ('confirmed', 'cancelled')),
             created_at TIMESTAMP DEFAULT NOW(),
             updated_at TIMESTAMP DEFAULT NOW() 
             )
