@@ -15,9 +15,9 @@ const signupController=async(req:Request, res:Response)=>{
         }
         else{
             sendResponse(res,{
-                statusCode:200,
+                statusCode:201,
                 success:true,
-                message:"User is registered successfully",
+                message:"User registered successfully",
                 data:result.rows[0]
             })
         }
@@ -47,7 +47,7 @@ const loginController=async(req:Request, res:Response)=>{
         sendResponse(res,{
             statusCode:200,
             success:true,
-            message:"user Logged in successfully!",
+            message:"Login successful",
             data:result
         })
     } catch (error) {
