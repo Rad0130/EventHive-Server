@@ -33,4 +33,30 @@ const signupController=async(req:Request, res:Response)=>{
     }
 }
 
-export const authController={signupController};
+
+const loginController=async(req:Request, res:Response)=>{
+    try {
+        const result=await authService.authLogin(req.body);
+        if(!result){
+            return sendResponse(res,{
+                statusCode:401,
+                success:false,
+                message:"invalid email or password"
+            })
+        }
+        sendResponse(res,{
+            statusCode:200,
+            success:true,
+            message:"user Logged in successfully!",
+            data:result
+        })
+    } catch (error) {
+        sendResponse(res,{
+            statusCode:400,
+            success:false,
+            message:"validation failure",
+        })
+    }
+}
+
+export const authController={signupController, loginController};
