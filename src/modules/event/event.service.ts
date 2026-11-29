@@ -11,5 +11,40 @@ const insertEvent=async(payload:any, organizer_id:number)=>{
     return result;
 };
 
+const allEvents=async()=>{
+    const result=await pool.query(`SELECT * FROM events`);
+    return result;
+}
 
-export const eventService={insertEvent};
+const oneEvent=async(id:string)=>{
+    // const result=await pool.query(`SELECT * FROM events WHERE id=${id}`);
+    const result=await pool.query(`
+        SELECT
+        events.*,
+        users.id AS organizer_id,
+        users.name AS organizer_name,
+        users.email AS organizer_email
+        FROM events
+        INNER JOIN users
+            ON events.organizer_id = users.id
+        WHERE events.id=$1
+        `, [id])
+
+    const event=result.rows[0];
+    const {created_at, updated_at, ...rest}=event;
+    const eventWithOrganizerInfo={...rest,
+        organizer:{
+            id:event.organizer_id,
+            name:event.organizer_name,
+            email:event.organizer_email
+        },
+        created_at,
+        updated_at
+    }
+    delete eventWithOrganizerInfo.organizer_name;
+    delete eventWithOrganizerInfo.organizer_email;
+    return eventWithOrganizerInfo;
+}
+
+
+export const eventService={insertEvent,allEvents,oneEvent};
