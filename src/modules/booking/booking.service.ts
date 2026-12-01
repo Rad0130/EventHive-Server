@@ -1,0 +1,44 @@
+import { pool } from "../../config/db";
+import type { Ibooking } from "./booking.interface";
+
+
+const insertBooking=async(payload:Ibooking,user_id:number)=>{
+
+    const {event_id, tickets_booked, status}=payload;
+
+    const event=await pool.query(`SELECT * FROM events WHERE id=$1`,[event_id]);
+
+    if(event.rows.length===0){
+        return "noEvent";
+    };
+
+    if(event.rows[0].organizer_id===user_id){
+        return "organizer's_event";
+    };
+
+    if(new Date(event.rows[0].date) < new Date()){
+        return "dateGone";
+    };
+    if(event.rows[0].available_seats < tickets_booked){
+        return "insufficientSeat";
+    };
+
+    const attendee_id=user_id;
+    const total_price = event.rows[0].price * tickets_booked;
+
+    const new_available_seats=event.rows[0].available_seats-tickets_booked;
+
+    await pool.query(`
+        UPDATE events
+        SET
+        available_seats=$1
+        WHERE id=$2
+        `,[new_available_seats,event_id]);
+
+    const result=await pool.query(`INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price, status) VALUES ($1,$2,$3,$4,COALESCE($5, 'confirmed')) RETURNING *`,
+    [event_id, attendee_id, tickets_booked, total_price, status]    
+    );
+    return result;
+};
+
+export const bookingService={insertBooking};
