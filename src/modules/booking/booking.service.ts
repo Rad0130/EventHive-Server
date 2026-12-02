@@ -41,4 +41,35 @@ const insertBooking=async(payload:Ibooking,user_id:number)=>{
     return result;
 };
 
-export const bookingService={insertBooking};
+
+const getAllBookings=async()=>{
+    const result=await pool.query(`
+        SELECT
+        bookings.*,
+        events.id AS event_id,
+        events.title AS event_title,
+        events.date AS event_date,
+        events.location AS event_location
+        FROM bookings
+        INNER JOIN events
+            ON bookings.event_id = events.id
+        `);
+
+
+    const formattedEvent=result.rows.map(data=>{
+        const {id, event_id, event_title, event_date, event_location, attendee_id, updated_at, ...rest}=data
+        return {
+            id:id,   
+            event:{
+                id:data.event_id,
+                title:data.event_title,
+                date:data.event_date,
+                location:data.event_location
+            },
+            ...rest       
+        }
+    })
+    return formattedEvent;
+}
+
+export const bookingService={insertBooking,getAllBookings};

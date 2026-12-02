@@ -56,4 +56,24 @@ const bookTicket=async(req:Request,res:Response)=>{
     }
 }
 
-export const bookingController={bookTicket};
+
+const allBookings=async(req:Request,res:Response)=>{
+    try {
+        const result=await bookingService.getAllBookings();
+        sendResponse(res,{
+            statusCode:200,
+            success:true,
+            message:"Bookings retrieved successfully",
+            data:result
+        });
+        
+    } catch (error) {
+       sendResponse(res,{
+            statusCode:400,
+            success:false,
+            message:"validation failure",
+        })  
+    }
+};
+
+export const bookingController={bookTicket, allBookings};
