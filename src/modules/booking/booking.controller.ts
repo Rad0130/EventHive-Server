@@ -59,7 +59,9 @@ const bookTicket=async(req:Request,res:Response)=>{
 
 const allBookings=async(req:Request,res:Response)=>{
     try {
-        const result=await bookingService.getAllBookings();
+        const user_id=req.user?.id;
+        const result=await bookingService.getAllBookings(user_id);
+
         sendResponse(res,{
             statusCode:200,
             success:true,
@@ -76,4 +78,57 @@ const allBookings=async(req:Request,res:Response)=>{
     }
 };
 
-export const bookingController={bookTicket, allBookings};
+const deleteBooking=async(req:Request,res:Response)=>{
+    try {
+        const {id}=req.params;
+        const user_id=req.user?.id;
+        const result=await bookingService.cancelBooking(id as string, user_id);
+
+        if(result==="notFound"){
+           return sendResponse(res,{
+            statusCode:404,
+            success:false,
+            message:"booking not found",
+        }); 
+        }
+
+        if(result==="notBelong"){
+            return sendResponse(res,{
+            statusCode:403,
+            success:false,
+            message:"booking belongs to another user",
+        });
+        }
+
+        if(result==="alreadyCancelled"){
+            return sendResponse(res,{
+            statusCode:409,
+            success:false,
+            message:"already cancelled",
+        });
+        }
+
+        if(result==="datePassed"){
+            return sendResponse(res,{
+            statusCode:400,
+            success:false,
+            message:"event already passed",
+        });
+        }
+        
+        sendResponse(res,{
+            statusCode:200,
+            success:true,
+            message:"Booking cancelled successfully",
+            data:result.rows[0]
+        });
+    } catch (error) {
+        sendResponse(res,{
+            statusCode:400,
+            success:false,
+            message:"validation failure",
+        })
+    }
+}
+
+export const bookingController={bookTicket, allBookings, deleteBooking};

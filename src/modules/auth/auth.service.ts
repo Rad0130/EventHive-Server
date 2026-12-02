@@ -1,8 +1,6 @@
 import { pool } from "../../config/db";
 import bcrypt from "bcryptjs"
 import type { Iuser } from "./auth.interface";
-import sendResponse from "../../utils/sendResponse";
-import { response, type Response } from "express";
 import jwt from "jsonwebtoken";
 import config from "../../config/env";
 
@@ -40,7 +38,7 @@ const authLogin=async(payload:any)=>{
         role:user.rows[0].role
     }
 
-    const accessToken=jwt.sign(jwtPayLoad, config.jwt_secretKey, {expiresIn: "1h"});
+    const accessToken=jwt.sign(jwtPayLoad, config.jwt_secretKey, {expiresIn:config.jwt_expiresIn as any});
     return {accessToken, user:user.rows[0]};
 }
 

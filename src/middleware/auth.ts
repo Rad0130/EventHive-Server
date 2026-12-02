@@ -15,7 +15,7 @@ const auth=(...roles:role[])=>{
                 sendResponse(res,{
                     statusCode:401,
                     success:false,
-                    message:"invalid token"
+                    message:"missing token"
                 })
             }
 
@@ -42,7 +42,11 @@ const auth=(...roles:role[])=>{
             req.user=decode;
             next();
         } catch (error) {
-            next(error)
+            sendResponse(res,{
+                    statusCode:401,
+                    success:false,
+                    message:"invalid token" 
+                })
         }
     }
 }

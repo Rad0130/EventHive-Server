@@ -3,6 +3,7 @@ import sendResponse from "./utils/sendResponse";
 import { authRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/event/event.route";
 import { bookingRoute } from "./modules/booking/booking.route";
+import globalErrorhandler from "./middleware/globalErrorHandler";
 const app:Application=express();
 
 app.use(express.json());
@@ -18,5 +19,7 @@ app.get('/', (req:Request,res:Response)=>{
         message:"This is the root",
     })
 })
+
+app.use(globalErrorhandler);
 
 export default app;

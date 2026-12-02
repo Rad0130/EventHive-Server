@@ -1,4 +1,3 @@
-import events from "events";
 import { pool } from "../../config/db";
 import type { Ievent } from "./event.interface";
 

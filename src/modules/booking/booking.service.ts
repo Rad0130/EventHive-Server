@@ -42,7 +42,7 @@ const insertBooking=async(payload:Ibooking,user_id:number)=>{
 };
 
 
-const getAllBookings=async()=>{
+const getAllBookings=async(user_id:number)=>{
     const result=await pool.query(`
         SELECT
         bookings.*,
@@ -56,7 +56,7 @@ const getAllBookings=async()=>{
         `);
 
 
-    const formattedEvent=result.rows.map(data=>{
+    const formattedEvent=result.rows.filter(data=>data.attendee_id===user_id).map(data=>{
         const {id, event_id, event_title, event_date, event_location, attendee_id, updated_at, ...rest}=data
         return {
             id:id,   
@@ -72,4 +72,44 @@ const getAllBookings=async()=>{
     return formattedEvent;
 }
 
-export const bookingService={insertBooking,getAllBookings};
+const cancelBooking=async(id:string, user_id:number)=>{
+    const booking=await pool.query(`SELECT * FROM bookings WHERE id=$1`,[id]);
+
+    if(booking.rows.length===0){
+        return "notFound";
+    }
+
+    if(booking.rows[0].attendee_id!=user_id){
+        return "notBelong";
+    }
+
+    if(booking.rows[0].status==="cancelled"){
+        return "alreadyCancelled";
+    }
+
+    if(new Date(booking.rows[0].date) < new Date){
+        return "datePassed";
+    }
+
+    const result=await pool.query(`
+        UPDATE bookings
+        SET
+        status='cancelled'
+        WHERE id=$1 RETURNING *
+        `,[id]);
+    
+    const event=await pool.query(`SELECT * FROM events WHERE id=$1`,[booking.rows[0]. event_id]);
+
+    const new_available_seats=event.rows[0].available_seats + booking.rows[0].tickets_booked;
+
+    await pool.query(`
+        UPDATE events
+        SET
+        available_seats=$1
+        WHERE id=$2
+        `, [new_available_seats, event.rows[0].id]);
+    
+    return result;
+}
+
+export const bookingService={insertBooking,getAllBookings,cancelBooking};
